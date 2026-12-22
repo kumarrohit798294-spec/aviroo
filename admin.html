@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>aviro Admin Control Panel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body { background: #0b1120; color: #f8fafc; min-height: 100vh; }
+  .hidden { display: none !important; }
+
+  .pin-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pin-card { background: #1e293b; border: 1px solid #334155; border-radius: 22px; padding: 30px; width: 100%; max-width: 390px; text-align: center; box-shadow: 0 24px 48px rgba(0,0,0,0.45); }
+  .pin-input { width: 100%; padding: 13px; border-radius: 12px; border: 1.5px solid #475569; background: #0f172a; color: #fff; font-size: 16px; text-align: center; margin: 10px 0; outline: none; }
+  .btn-primary { width: 100%; background: linear-gradient(135deg, #ff3b4e, #e11d48); color: #fff; border: none; padding: 13px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 6px; }
+
+  .topbar { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+  .badge-live { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; padding: 4px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+  .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; }
+  .kpi-label { font-size: 12px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+  .kpi-val { font-size: 28px; font-weight: 800; margin-top: 6px; }
+
+  .main-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel-card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 18px; margin-bottom: 18px; }
+  .panel-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; color: #f1f5f9; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+
+  .mode-pills { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .m-pill { padding: 8px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #cbd5e1; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .m-pill.active { background: #ff3b4e; border-color: #ff3b4e; color: #fff; }
+
+  .strategy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .strat-btn { background: #0f172a; border: 1.5px solid #334155; color: #cbd5e1; padding: 12px; border-radius: 12px; text-align: left; cursor: pointer; }
+  .strat-btn.active { border-color: #10b981; background: rgba(16, 185, 129, 0.14); color: #fff; }
+
+  .custom-opt-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .opt-pick { background: #0f172a; border: 1.5px solid #334155; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; color: #fff; transition: 0.15s; }
+  .opt-pick:hover { border-color: #fbbf24; }
+  .opt-pick.selected { border-color: #fff; box-shadow: 0 0 0 2.5px #fbbf24; transform: translateY(-1px); }
+  .opt-pick .o-name { font-size: 13px; font-weight: 800; }
+  .opt-pick .o-amt { font-size: 11px; opacity: 0.92; margin-top: 2px; }
+
+  .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+  .num-card { background: #0f172a; border: 1.5px solid #334155; border-radius: 10px; padding: 9px 4px; text-align: center; cursor: pointer; transition: 0.15s; }
+  .num-card:hover { border-color: #ff3b4e; }
+  .num-card.selected { background: #ff3b4e; border-color: #fff; color: #fff; box-shadow: 0 0 0 2.5px #fbbf24; }
+  .num-card .n-top { font-size: 16px; font-weight: 800; }
+  .num-card .n-amt { font-size: 11px; color: #34d399; font-weight: 700; }
+  .num-card.selected .n-amt { color: #fff; }
+
+  .wallet-adj-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .days-grid-7 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .fg { margin-bottom: 11px; }
+  .fg label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 700; }
+  .fc { width: 100%; padding: 9px 11px; background: #0f172a; border: 1px solid #475569; border-radius: 10px; color: #fff; font-size: 13px; outline: none; }
+  .fc:focus { border-color: #10b981; }
+  .btn-save { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 11px 16px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 13px; }
+  .btn-cut { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 13px; }
+  .btn-sm { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; padding: 9px 8px; background: #0f172a; color: #94a3b8; font-weight: 700; }
+  td { padding: 9px 8px; border-bottom: 1px solid #334155; vertical-align: middle; }
+  .vip-tbl input {
+    width: 100%;
+    padding: 6px 7px;
+    border-radius: 7px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .ss-thumb {
+    width: 54px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1.5px solid #475569;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .ss-thumb:hover { transform: scale(1.08); border-color: #38bdf8; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 95;
+    padding: 20px;
+  }
+  .modal-card {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 18px;
+    padding: 18px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal-card img {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    margin: 12px 0;
+  }
+
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #10b981; color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 800; z-index: 99; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+</style>
+</head>
+<body>
+
+<!-- FIREBASE ADMIN LOGIN GATE -->
+<div id="pinGate" class="pin-wrap">
+  <div class="pin-card">
+    <div style="font-size:30px; margin-bottom:6px;">🛡️</div>
+    <h2 style="font-size:21px; font-weight:800;">aviro Admin Software</h2>
+    <p style="font-size:12.5px; color:#94a3b8; margin-top:4px; margin-bottom:10px;">Login with Firebase Admin Email & Password</p>
+    <form id="firebaseAdminLoginForm">
+      <input type="email" id="adminEmailInput" class="pin-input" placeholder="Admin Email" required autocomplete="email" />
+      <input type="password" id="adminPinInput" class="pin-input" placeholder="Admin Password" required autocomplete="current-password" />
+      <button type="submit" class="btn-primary" id="unlockBtn">Login Admin Panel</button>
+      <p id="adminAuthStatus" style="font-size:12px; color:#94a3b8; margin-top:10px;"></p>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="hidden">
+  <div class="topbar">
+    <div class="brand">
+      <span>🛡️ aviro Control Center</span>
+      <span class="badge-live">● FIREBASE CLOUD SYNCED</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span style="font-size:12px; color:#94a3b8;" id="adminClock">00:00:00</span>
+      <button class="btn-sm" id="lockAdminBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">🟢 Live Players Online</div>
+        <div class="kpi-val" style="color:#34d399;" id="kpiOnlineCount">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">📥 Pending Deposits / Withdraws</div>
+        <div class="kpi-val" style="color:#38bdf8;" id="kpiPendingDeps">0 / 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">💰 Current Round Total Bet</div>
+        <div class="kpi-val" style="color:#fbbf24;" id="kpiRoundBet">₹0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">⏱️ Active Period Timer</div>
+        <div class="kpi-val" style="color:#ff3b4e;" id="kpiTimer">00:30</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- WITHDRAWAL APPROVAL QUEUE -->
+        <div class="panel-card" style="border-color:#f59e0b;">
+          <div class="panel-title" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+            <span>🏦 Player Withdrawal Requests (Approve → Success)</span>
+            <button type="button" class="btn-sm" id="toggleWithMoreBtn" onclick="toggleAdminSectionMore('withdraw')">Show More (0)</button>
+          </div>
+          <div id="withdrawHistoryWrapper" class="hidden" style="margin-top:14px; border-top:1px solid #334155; padding-top:12px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Amount & UPI / Bank</th>
+                  <th>Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="withdrawRequestsAdminTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DEPOSIT VERIFICATION QUEUE -->
+        <div class="panel-card" style="border-color:#0284c7;">
+          <div class="panel-title" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+            <span>🧾 Player Deposit Verification (UTR + Screenshot)</span>
+            <button type="button" class="btn-sm" id="toggleDepMoreBtn" onclick="toggleAdminSectionMore('deposit')">Show More (0)</button>
+          </div>
+          <div id="depositHistoryWrapper" class="hidden" style="margin-top:14px; border-top:1px solid #334155; padding-top:12px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Amount & UTR</th>
+                  <th>Screenshot</th>
+                  <th>Verify Action</th>
+                </tr>
+              </thead>
+              <tbody id="depositRequestsAdminTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>🎯 Custom Winner & Live Result Controller</span>
+            <span id="adminPeriodBadge" style="font-size:12px; color:#fbbf24;">Period: -</span>
+          </div>
+
+          <div class="mode-pills">
+            <button class="m-pill active" data-mode="30s">WinGo 30sec</button>
+            <button class="m-pill" data-mode="1m">WinGo 1Min</button>
+            <button class="m-pill" data-mode="3m">WinGo 3Min</button>
+            <button class="m-pill" data-mode="5m">WinGo 5Min</button>
+          </div>
+
+          <div class="strategy-grid">
+            <button class="strat-btn active" id="stratAutoBtn" data-strat="AUTO_MIN_PAYOUT">
+              <div style="font-weight:800; font-size:13px;">🤖 Automatic (High Bet Loses)</div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:3px;">Jis option par zyada paisa laga hai wo automatic haar jayega.</div>
+            </button>
+            <button class="strat-btn" id="stratCustomBtn" data-strat="CUSTOM">
+              <div style="font-weight:800; font-size:13px;">🎛️ Custom Winner Decision</div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:3px;">Neeche se jo Color, Big/Small ya Number choose karoge wahi win hoga.</div>
+            </button>
+          </div>
+
+          <div style="background:#0f172a; border:1px solid #334155; padding:10px 14px; border-radius:12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:12px; color:#94a3b8; font-weight:700;">NEXT ROUND WINNER:</span>
+            <span id="nextWinnerPreview" style="font-size:14px; font-weight:800; color:#34d399;">AUTO (HIGH BET LOSES)</span>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:#94a3b8;">Click any Color or Big/Small option to force it to WIN:</div>
+          <div class="custom-opt-grid" id="customOptionGrid">
+            <div class="opt-pick" style="background:#16a34a;" data-wtype="Color" data-wval="Green">
+              <div class="o-name">Green</div>
+              <div class="o-amt" id="amtGreen">₹0</div>
+            </div>
+            <div class="opt-pick" style="background:#9333ea;" data-wtype="Color" data-wval="Violet">
+              <div class="o-name">Violet</div>
+              <div class="o-amt" id="amtViolet">₹0</div>
+            </div>
+            <div class="opt-pick" style="background:#ff3b4e;" data-wtype="Color" data-wval="Red">
+              <div class="o-name">Red</div>
+              <div class="o-amt" id="amtRed">₹0</div>
+            </div>
+            <div class="opt-pick" style="background:#d97706;" data-wtype="Size" data-wval="Big">
+              <div class="o-name">Big (5-9)</div>
+              <div class="o-amt" id="amtBig">₹0</div>
+            </div>
+            <div class="opt-pick" style="background:#2563eb;" data-wtype="Size" data-wval="Small">
+              <div class="o-name">Small (0-4)</div>
+              <div class="o-amt" id="amtSmall">₹0</div>
+            </div>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:#94a3b8;">Or click an exact Number (0–9) to force it to WIN:</div>
+          <div class="num-grid" id="adminNumGrid"></div>
+        </div>
+
+        <!-- VIP LEVEL 1 TO 10 CONTROLLER -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>👑 VIP Level 1 – 10 Controller (EXP, Level-Up Bonus & Monthly Salary)</span>
+            <span style="font-size:11px; color:#34d399;">₹1 Bet = 1 EXP</span>
+          </div>
+          <table class="vip-tbl">
+            <thead>
+              <tr>
+                <th style="width:72px;">Level</th>
+                <th>Required EXP</th>
+                <th>Level-Up Bonus (₹)</th>
+                <th>Monthly Salary (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="vipAdminRows"></tbody>
+          </table>
+          <button class="btn-save" style="width:100%; margin-top:12px;" id="saveVipLevelsBtn">💾 Save VIP Level 1–10 Rules</button>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title"><span>📊 Kisne Kis Par Kitna Paisa Lagaya (Live Bets)</span></div>
+          <table>
+            <thead>
+              <tr><th>Player</th><th>Mobile</th><th>Mode</th><th>Option</th><th>Amount</th></tr>
+            </thead>
+            <tbody id="liveBetsTable"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title"><span>🎧 Customer Support Tickets</span></div>
+          <table>
+            <thead>
+              <tr><th>User</th><th>Issue / Message</th><th>Time</th></tr>
+            </thead>
+            <tbody id="supportTicketsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <!-- ADMIN PASSWORD CHANGE PANEL -->
+        <div class="panel-card" style="border-color:#ef4444;">
+          <div class="panel-title"><span>🔐 Admin Password Security (Secret Code)</span></div>
+          <div class="form-row">
+            <div class="fg" style="margin-bottom:0;">
+              <label>Current Admin Password</label>
+              <input type="password" id="curAdminPassInput" class="fc" placeholder="Current password" autocomplete="off" />
+            </div>
+            <div class="fg" style="margin-bottom:0;">
+              <label>Secret Security Code *</label>
+              <input type="password" id="secretAdminCodeInput" class="fc" placeholder="Enter Secret Code" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:10px;">
+            <div class="fg" style="margin-bottom:0;">
+              <label>New Password</label>
+              <input type="password" id="newAdminPassInput" class="fc" placeholder="New password" autocomplete="off" />
+            </div>
+            <div class="fg" style="margin-bottom:0;">
+              <label>Confirm New Password</label>
+              <input type="password" id="confAdminPassInput" class="fc" placeholder="Confirm password" autocomplete="off" />
+            </div>
+          </div>
+          <button class="btn-save" style="width:100%; margin-top:12px;" id="changeAdminPassBtn">🔑 Verify Secret Code & Update Password</button>
+        </div>
+
+        <!-- CUSTOM PLAYER WALLET MANAGER -->
+        <div class="panel-card">
+          <div class="panel-title"><span>💸 Custom Player Wallet Manager</span></div>
+          <div class="wallet-adj-box">
+            <div class="fg">
+              <label>Select Registered Player (or enter Mobile / UID below)</label>
+              <select id="playerSelectDropdown" class="fc"></select>
+            </div>
+            <div class="form-row">
+              <div class="fg" style="margin-bottom:0;">
+                <label>Or Mobile / UID</label>
+                <input type="text" id="customTargetUserInput" class="fc" placeholder="e.g. 9876543210" />
+              </div>
+              <div class="fg" style="margin-bottom:0;">
+                <label>Custom Amount (₹)</label>
+                <input type="number" id="customWalletAmtInput" class="fc" min="1" placeholder="e.g. 2500" />
+              </div>
+            </div>
+            <div class="fg" style="margin-top:10px;">
+              <label>Remark / Note (Optional)</label>
+              <input type="text" id="customWalletNoteInput" class="fc" placeholder="e.g. Admin Deposit / Special Bonus" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+              <button class="btn-save" id="btnCustomAddMoney">+ Add Custom ₹</button>
+              <button class="btn-cut" id="btnCustomDeductMoney">- Deduct Custom ₹</button>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:12px; font-weight:700; color:#94a3b8;">Registered Players History & Passwords:</span>
+            <button type="button" class="btn-sm" id="toggleUsersMoreBtn" onclick="toggleAdminSectionMore('users')">Show More (0)</button>
+          </div>
+          <div id="usersHistoryWrapper" class="hidden" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr><th>Player & Status</th><th>Balance</th><th>Action</th></tr>
+              </thead>
+              <tbody id="allUsersTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DAILY BONUS & REFER COMMISSION CONTROLLER -->
+        <div class="panel-card">
+          <div class="panel-title"><span>🎁 Daily Bonus & Refer Commission Settings</span></div>
+          <div class="form-row">
+            <div class="fg">
+              <label>Joining Bonus (₹)</label>
+              <input type="number" id="editJoiningBonus" class="fc" min="0" placeholder="e.g. 100" />
+            </div>
+            <div class="fg">
+              <label>Refer & Earn Commission (%)</label>
+              <input type="number" id="editRefCommissionPct" class="fc" min="0" max="100" step="0.5" placeholder="e.g. 20" />
+            </div>
+          </div>
+          <div class="fg">
+            <label>Daily Wallet Interest (%)</label>
+            <input type="number" id="editDailyInterestPct" class="fc" min="0" max="50" step="0.1" placeholder="e.g. 1" />
+          </div>
+
+          <div class="fg">
+            <label>Daily Bonus 7-Day Reward Amounts (₹)</label>
+            <div class="days-grid-7">
+              <div><small style="color:#94a3b8;">Day 1</small><input type="number" id="dailyDay0" class="fc" /></div>
+              <div><small style="color:#94a3b8;">Day 2</small><input type="number" id="dailyDay1" class="fc" /></div>
+              <div><small style="color:#94a3b8;">Day 3</small><input type="number" id="dailyDay2" class="fc" /></div>
+              <div><small style="color:#94a3b8;">Day 4</small><input type="number" id="dailyDay3" class="fc" /></div>
+              <div><small style="color:#94a3b8;">Day 5</small><input type="number" id="dailyDay4" class="fc" /></div>
+              <div><small style="color:#94a3b8;">Day 6</small><input type="number" id="dailyDay5" class="fc" /></div>
+              <div><small style="color:#94a3b8;">Day 7</small><input type="number" id="dailyDay6" class="fc" /></div>
+            </div>
+          </div>
+          <button class="btn-save" style="width:100%;" id="saveBonusRefBtn">💾 Save Daily Bonus & Refer %</button>
+        </div>
+
+        <!-- CUSTOMER SUPPORT CONTACT EDITOR -->
+        <div class="panel-card">
+          <div class="panel-title"><span>🎧 Customer Support (Telegram & Instagram)</span></div>
+          <div class="fg">
+            <label>Telegram Support Username</label>
+            <input type="text" id="editSupTelegram" class="fc" placeholder="@aviro_support" />
+          </div>
+          <div class="fg">
+            <label>Instagram Support Username</label>
+            <input type="text" id="editSupInstagram" class="fc" placeholder="@aviro_official" />
+          </div>
+          <button class="btn-save" style="width:100%;" id="saveSupportBtn">💾 Save Customer Support Info</button>
+        </div>
+
+        <!-- GENERAL SETTINGS, LOGO & QR -->
+        <div class="panel-card">
+          <div class="panel-title"><span>⚙️ Game Settings, Logo & QR Editor</span></div>
+          <div class="fg">
+            <label>Game Logo Image (Upload or Paste Image URL)</label>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <img id="adminLogoPreview" src="" alt="Game Logo" style="width:44px; height:44px; border-radius:10px; object-fit:cover; background:#0f172a; border:1px solid #475569;" />
+              <input type="file" id="editLogoFile" accept="image/*" class="fc" style="padding:6px;" />
+              <button type="button" class="btn-sm" id="resetLogoBtn">Reset</button>
+            </div>
+            <input type="text" id="editLogoUrl" class="fc" placeholder="Optional direct logo image URL (https://...)" />
+          </div>
+          <div class="fg">
+            <label>Game Brand Name</label>
+            <input type="text" id="editBrandName" class="fc" />
+          </div>
+          <div class="fg">
+            <label>Notice Banner Text</label>
+            <input type="text" id="editNoticeText" class="fc" />
+          </div>
+          <div class="form-row">
+            <div class="fg">
+              <label>Color Win Multiplier (x)</label>
+              <input type="number" step="0.1" id="editColorMult" class="fc" />
+            </div>
+            <div class="fg">
+              <label>Number Win Multiplier (x)</label>
+              <input type="number" step="0.1" id="editNumMult" class="fc" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="fg">
+              <label>Min Deposit (₹)</label>
+              <input type="number" id="editMinDep" class="fc" />
+            </div>
+            <div class="fg">
+              <label>Min Withdraw (₹)</label>
+              <input type="number" id="editMinWith" class="fc" />
+            </div>
+          </div>
+          <div class="fg">
+            <label>Deposit UPI ID</label>
+            <input type="text" id="editUpiId" class="fc" />
+          </div>
+          <div class="fg">
+            <label>Upload Your Payment QR Scanner Image</label>
+            <input type="file" id="editQrFile" accept="image/*" class="fc" />
+          </div>
+          <button class="btn-save" style="width:100%;" id="saveSettingsBtn">💾 Save All Game Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN SCREENSHOT LIGHTBOX FOR ADMIN -->
+<div id="screenshotPreviewModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <b style="font-size:15px;">📸 Payment Screenshot Verification</b>
+      <button class="btn-sm" id="closeSsModalBtn">✕ Close</button>
+    </div>
+    <div id="ssModalMeta" style="font-size:12px; color:#94a3b8; margin-top:6px;"></div>
+    <img id="ssModalFullImg" src="" alt="Full Screenshot" />
+  </div>
+</div>
+
+<div id="adminToast" class="toast hidden"></div>
+
+<script>
+const STORAGE_KEY = "AVIRO_SHARED_PLATFORM_V9";
+let selectedAdminMode = "30s";
+let showAllWithdrawals = false;
+let showAllDeposits = false;
+let showAllUsers = false;
+
+const DEFAULT_QR = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 160 160"><rect width="160" height="160" fill="#fff"/><rect x="14" y="14" width="42" height="42" fill="none" stroke="#111" stroke-width="6"/><rect x="24" y="24" width="22" height="22" fill="#111"/><rect x="104" y="14" width="42" height="42" fill="none" stroke="#111" stroke-width="6"/><rect x="114" y="24" width="22" height="22" fill="#111"/><rect x="14" y="104" width="42" height="42" fill="none" stroke="#111" stroke-width="6"/><rect x="24" y="114" width="22" height="22" fill="#111"/><rect x="70" y="20" width="10" height="30" fill="#111"/><rect x="68" y="68" width="24" height="24" fill="#ff3b4e"/><rect x="104" y="74" width="40" height="12" fill="#111"/><rect x="72" y="108" width="14" height="36" fill="#111"/><rect x="106" y="106" width="36" height="36" fill="#111"/></svg>');
+
+const DEFAULT_VIP_LEVELS = [
+  { level: 1, reqExp: 0,      levelUpBonus: 60,    monthlySalary: 30 },
+  { level: 2, reqExp: 5000,   levelUpBonus: 180,   monthlySalary: 90 },
+  { level: 3, reqExp: 15000,  levelUpBonus: 450,   monthlySalary: 220 },
+  { level: 4, reqExp: 35000,  levelUpBonus: 1000,  monthlySalary: 500 },
+  { level: 5, reqExp: 75000,  levelUpBonus: 2200,  monthlySalary: 1100 },
+  { level: 6, reqExp: 150000, levelUpBonus: 4500,  monthlySalary: 2200 },
+  { level: 7, reqExp: 300000, levelUpBonus: 9000,  monthlySalary: 4500 },
+  { level: 8, reqExp: 600000, levelUpBonus: 18000, monthlySalary: 9000 },
+  { level: 9, reqExp: 1200000,levelUpBonus: 35000, monthlySalary: 17500 },
+  { level: 10,reqExp: 2500000,levelUpBonus: 75000, monthlySalary: 35000 }
+];
+
+function generateInitial500History(basePrefix, startCounter) {
+  const arr = [];
+  for (let i = 0; i < 500; i++) {
+    const seq = startCounter - i;
+    if (seq < 1) break;
+    const pStr = basePrefix + String(seq).padStart(5, "0");
+    const num = (seq * 7 + 3) % 10;
+    arr.push({ period: pStr, num });
+  }
+  return arr;
+}
+
+function loadPlatform() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed.settings) parsed.settings = {};
+      if (!parsed.settings.supportTelegram) parsed.settings.supportTelegram = "@aviro_support";
+      if (!parsed.settings.supportInstagram) parsed.settings.supportInstagram = "@aviro_official";
+      if (!parsed.settings.adminPassword) parsed.settings.adminPassword = "1234";
+      if (!Array.isArray(parsed.settings.dailyBonusDays) || parsed.settings.dailyBonusDays.length !== 7) {
+        parsed.settings.dailyBonusDays = [20, 30, 40, 50, 75, 100, 150];
+      }
+      if (typeof parsed.settings.referralCommissionPct !== "number") {
+        parsed.settings.referralCommissionPct = 20;
+      }
+      if (!Array.isArray(parsed.settings.vipLevels) || parsed.settings.vipLevels.length !== 10) {
+        parsed.settings.vipLevels = JSON.parse(JSON.stringify(DEFAULT_VIP_LEVELS));
+      }
+      if (!parsed.users) parsed.users = [];
+      if (!parsed.activeBets) parsed.activeBets = [];
+      if (!parsed.settledBets) parsed.settledBets = [];
+      if (!parsed.supportTickets) parsed.supportTickets = [];
+      if (!parsed.depositRequests) parsed.depositRequests = [];
+      if (!parsed.withdrawRequests) parsed.withdrawRequests = [];
+      return parsed;
+    } catch(e) {}
+  }
+  const init = {
+    settings: {
+      adminPassword: "1234",
+      brandName: "aviro",
+      notice: "Welcome to aviro! Invite friends & earn commission on every deposit.",
+      upiId: "aviro.pay@upi",
+      qrData: DEFAULT_QR,
+      joiningBonus: 100,
+      dailyBonusDays: [20, 30, 40, 50, 75, 100, 150],
+      referralCommissionPct: 20,
+      vipLevels: JSON.parse(JSON.stringify(DEFAULT_VIP_LEVELS)),
+      supportTelegram: "@aviro_support",
+      supportInstagram: "@aviro_official",
+      resultMode: "AUTO_MIN_PAYOUT",
+      customWinners: { "30s": null, "1m": null, "3m": null, "5m": null },
+      payouts: { color: 2, violet: 4.5, number: 9, size: 2 },
+      minDeposit: 100,
+      minWithdraw: 110
+    },
+    users: [],
+    activeBets: [],
+    settledBets: [],
+    depositRequests: [],
+    withdrawRequests: [],
+    supportTickets: [],
+    history: {
+      "30s": generateInitial500History("202611291000", 50604),
+      "1m": generateInitial500History("202611292000", 20500),
+      "3m": generateInitial500History("202611293000", 30500),
+      "5m": generateInitial500History("202611294000", 40500)
+    },
+    roundCounters: { "30s": 50605, "1m": 20501, "3m": 30501, "5m": 40501 },
+    onlinePlayers: {}
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+  return init;
+}
+
+function savePlatform(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (typeof window.syncAdminStateToCloud === "function") {
+    window.syncAdminStateToCloud(data);
+  }
+}
+
+function toast(msg) {
+  const t = document.getElementById("adminToast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window._at);
+  window._at = setTimeout(() => t.classList.add("hidden"), 2700);
+}
+
+/* CHANGE ADMIN PASSWORD FROM PANEL (REQUIRES SECRET CODE) */
+const ADMIN_MASTER_SECRET_CODE = "AVIRO2026";
+
+document.getElementById("changeAdminPassBtn").addEventListener("click", () => {
+  const curPass = document.getElementById("curAdminPassInput").value.trim();
+  const secretCode = document.getElementById("secretAdminCodeInput").value.trim();
+  const newPass = document.getElementById("newAdminPassInput").value.trim();
+  const confPass = document.getElementById("confAdminPassInput").value.trim();
+
+  const db = loadPlatform();
+  const savedPass = String(db.settings.adminPassword || "1234");
+  if (curPass !== savedPass) {
+    toast("❌ Current password does not match!");
+    return;
+  }
+  if (secretCode !== ADMIN_MASTER_SECRET_CODE) {
+    toast("❌ Invalid Secret Code! Password change denied.");
+    return;
+  }
+  if (!newPass || newPass.length < 4) {
+    toast("❌ New password must be at least 4 characters!");
+    return;
+  }
+  if (newPass !== confPass) {
+    toast("❌ New password and confirm password do not match!");
+    return;
+  }
+
+  db.settings.adminPassword = newPass;
+  savePlatform(db);
+  document.getElementById("curAdminPassInput").value = "";
+  document.getElementById("secretAdminCodeInput").value = "";
+  document.getElementById("newAdminPassInput").value = "";
+  document.getElementById("confAdminPassInput").value = "";
+  toast("✅ Secret Code Verified! Admin Password Updated.");
+});
+
+document.getElementById("closeSsModalBtn").addEventListener("click", () => {
+  document.getElementById("screenshotPreviewModal").classList.add("hidden");
+});
+
+window.viewDepositScreenshot = function(reqId) {
+  const db = loadPlatform();
+  const req = (db.depositRequests || []).find(r => r.id === reqId);
+  if (!req) return;
+  document.getElementById("ssModalMeta").textContent = `${req.userName} (${req.phone}) | Amount: ₹${req.amount} | UTR: ${req.utr}`;
+  document.getElementById("ssModalFullImg").src = req.screenshot;
+  document.getElementById("screenshotPreviewModal").classList.remove("hidden");
+};
+
+/* WITHDRAWAL APPROVE / REJECT HANDLERS */
+window.approveWithdrawReq = function(reqId) {
+  const db = loadPlatform();
+  const req = (db.withdrawRequests || []).find(r => r.id === reqId);
+  if (!req || req.status !== "Pending") return;
+
+  req.status = "Success";
+  const user = db.users.find(u => u.phone === req.phone);
+  if (user && Array.isArray(user.txs)) {
+    const txItem = user.txs.find(t => t.reqId === reqId);
+    if (txItem) {
+      txItem.type = `Withdraw Success (${req.upi})`;
+    } else {
+      user.txs.unshift({
+        type: `Withdraw Success (${req.upi})`,
+        amount: `-₹${Number(req.amount).toFixed(2)}`,
+        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+      });
+    }
+  }
+  savePlatform(db);
+  refreshAdminDashboard();
+  toast(`✅ Withdrawal ₹${req.amount} Approved → Status: Success!`);
+};
+
+window.rejectWithdrawReq = function(reqId) {
+  const db = loadPlatform();
+  const req = (db.withdrawRequests || []).find(r => r.id === reqId);
+  if (!req || req.status !== "Pending") return;
+
+  req.status = "Rejected";
+  const user = db.users.find(u => u.phone === req.phone);
+  if (user) {
+    const refundAmt = Number(req.amount || 0);
+    user.balance = +(user.balance + refundAmt).toFixed(2);
+    const txItem = (user.txs || []).find(t => t.reqId === reqId);
+    if (txItem) {
+      txItem.type = `Withdraw Rejected & Refunded (${req.upi})`;
+      txItem.amount = `+₹${refundAmt.toFixed(2)}`;
+    } else {
+      user.txs.unshift({
+        type: `Withdraw Rejected & Refunded (${req.upi})`,
+        amount: `+₹${refundAmt.toFixed(2)}`,
+        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+      });
+    }
+  }
+  savePlatform(db);
+  refreshAdminDashboard();
+  toast(`❌ Withdrawal Rejected & ₹${req.amount} refunded to player wallet.`);
+};
+
+window.approveDepositReq = function(reqId) {
+  const db = loadPlatform();
+  const req = (db.depositRequests || []).find(r => r.id === reqId);
+  if (!req || req.status !== "Pending") return;
+
+  const user = db.users.find(u => u.phone === req.phone);
+  if (!user) {
+    toast("❌ User account not found!");
+    return;
+  }
+
+  const amt = Number(req.amount || 0);
+  req.status = "Approved";
+  user.balance = +(user.balance + amt).toFixed(2);
+  user.txs = user.txs || [];
+  user.txs.unshift({
+    type: `Deposit Verified (UTR: ${req.utr})`,
+    amount: `+₹${amt}`,
+    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+  });
+
+  if (user.referredBy) {
+    const referrer = db.users.find(u => u.refCode === user.referredBy);
+    if (referrer) {
+      const commPct = Number(db.settings.referralCommissionPct ?? 20);
+      const comm = +((amt * commPct) / 100).toFixed(2);
+      referrer.balance = +(referrer.balance + comm).toFixed(2);
+      referrer.refEarned = +((referrer.refEarned || 0) + comm).toFixed(2);
+      referrer.refLogs = referrer.refLogs || [];
+      referrer.refLogs.unshift({ friend: user.name, deposit: amt, bonus: comm });
+      referrer.txs = referrer.txs || [];
+      referrer.txs.unshift({
+        type: `${commPct}% Ref Bonus (${user.name})`,
+        amount: `+₹${comm}`,
+        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+      });
+    }
+  }
+
+  savePlatform(db);
+  refreshAdminDashboard();
+  toast(`✅ Approved ₹${amt} for ${user.name} (${user.phone})!`);
+};
+
+window.rejectDepositReq = function(reqId) {
+  const db = loadPlatform();
+  const req = (db.depositRequests || []).find(r => r.id === reqId);
+  if (!req || req.status !== "Pending") return;
+  req.status = "Rejected";
+  savePlatform(db);
+  refreshAdminDashboard();
+  toast(`❌ Rejected Fake/Invalid Deposit UTR: ${req.utr}`);
+};
+
+function populateSettingsForm() {
+  const db = loadPlatform();
+  const s = db.settings;
+  document.getElementById("editBrandName").value = s.brandName;
+  document.getElementById("editNoticeText").value = s.notice;
+  document.getElementById("editColorMult").value = s.payouts.color;
+  document.getElementById("editNumMult").value = s.payouts.number;
+  document.getElementById("editMinDep").value = s.minDeposit ?? 100;
+  document.getElementById("editMinWith").value = s.minWithdraw ?? 110;
+  document.getElementById("editUpiId").value = s.upiId;
+  document.getElementById("editLogoUrl").value = s.logoUrl || "";
+  document.getElementById("adminLogoPreview").src = s.logoUrl || "";
+  document.getElementById("adminLogoPreview").style.display = s.logoUrl ? "block" : "none";
+
+  document.getElementById("editJoiningBonus").value = s.joiningBonus ?? 100;
+  document.getElementById("editRefCommissionPct").value = s.referralCommissionPct ?? 20;
+  if (document.getElementById("editDailyInterestPct")) document.getElementById("editDailyInterestPct").value = s.dailyInterestPct ?? 1;
+  const days = s.dailyBonusDays || [20, 30, 40, 50, 75, 100, 150];
+  for (let i = 0; i < 7; i++) {
+    const inp = document.getElementById("dailyDay" + i);
+    if (inp) inp.value = days[i] ?? 20;
+  }
+
+  document.getElementById("editSupTelegram").value = s.supportTelegram || "@aviro_support";
+  document.getElementById("editSupInstagram").value = s.supportInstagram || "@aviro_official";
+
+  const vipLevels = s.vipLevels || DEFAULT_VIP_LEVELS;
+  const vipTbody = document.getElementById("vipAdminRows");
+  vipTbody.innerHTML = vipLevels.map((v, idx) => `
+    <tr>
+      <td><b>👑 VIP${v.level}</b></td>
+      <td><input type="number" id="vipReqExp_${idx}" value="${v.reqExp}" min="0" /></td>
+      <td><input type="number" id="vipLvlUp_${idx}" value="${v.levelUpBonus}" min="0" /></td>
+      <td><input type="number" id="vipMonthly_${idx}" value="${v.monthlySalary}" min="0" /></td>
+    </tr>
+  `).join("");
+}
+
+function getNumMeta(n) {
+  const size = n >= 5 ? "Big" : "Small";
+  let colors = [];
+  if (n === 0) colors = ["Red", "Violet"];
+  else if (n === 5) colors = ["Green", "Violet"];
+  else if (n % 2 === 1) colors = ["Green"];
+  else colors = ["Red"];
+  return { size, colors };
+}
+
+function getLiveTimerForMode(mode) {
+  const durations = { "30s": 30, "1m": 60, "3m": 180, "5m": 300 };
+  const dur = durations[mode];
+  const nowSec = Math.floor(Date.now() / 1000);
+  const rem = dur - (nowSec % dur);
+  return String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
+}
+
+function refreshAdminDashboard() {
+  const db = loadPlatform();
+  const s = db.settings;
+
+  const now = Date.now();
+  let onlineCount = 0;
+  Object.values(db.onlinePlayers || {}).forEach(p => {
+    if (now - p.lastSeen < 12000) onlineCount++;
+  });
+  document.getElementById("kpiOnlineCount").textContent = String(onlineCount);
+
+  const pendingDepCount = (db.depositRequests || []).filter(r => r.status === "Pending").length;
+  const pendingWithCount = (db.withdrawRequests || []).filter(r => r.status === "Pending").length;
+  document.getElementById("kpiPendingDeps").textContent = `${pendingDepCount} / ${pendingWithCount}`;
+
+  const prefix = { "30s": "202611291000", "1m": "202611292000", "3m": "202611293000", "5m": "202611294000" }[selectedAdminMode];
+  const period = prefix + String((db.roundCounters && db.roundCounters[selectedAdminMode]) || 1).padStart(5, "0");
+  document.getElementById("adminPeriodBadge").textContent = "Period: " + period;
+  document.getElementById("kpiTimer").textContent = getLiveTimerForMode(selectedAdminMode);
+
+  const modeBets = (db.activeBets || []).filter(b => b.mode === selectedAdminMode && b.period === period);
+  const totalRoundBet = modeBets.reduce((sum, b) => sum + b.amount, 0);
+  document.getElementById("kpiRoundBet").textContent = "₹" + totalRoundBet;
+
+  let gAmt = 0, vAmt = 0, rAmt = 0, bAmt = 0, smAmt = 0;
+  modeBets.forEach(b => {
+    if (b.type === "Color") {
+      if (b.value === "Green") gAmt += b.amount;
+      if (b.value === "Violet") vAmt += b.amount;
+      if (b.value === "Red") rAmt += b.amount;
+    } else if (b.type === "Size") {
+      if (b.value === "Big") bAmt += b.amount;
+      if (b.value === "Small") smAmt += b.amount;
+    }
+  });
+  document.getElementById("amtGreen").textContent = "₹" + gAmt;
+  document.getElementById("amtViolet").textContent = "₹" + vAmt;
+  document.getElementById("amtRed").textContent = "₹" + rAmt;
+  document.getElementById("amtBig").textContent = "₹" + bAmt;
+  document.getElementById("amtSmall").textContent = "₹" + smAmt;
+
+  document.getElementById("stratAutoBtn").classList.toggle("active", s.resultMode !== "CUSTOM");
+  document.getElementById("stratCustomBtn").classList.toggle("active", s.resultMode === "CUSTOM");
+
+  const activeCustom = s.customWinners ? s.customWinners[selectedAdminMode] : null;
+  const previewEl = document.getElementById("nextWinnerPreview");
+
+  document.querySelectorAll("#customOptionGrid .opt-pick").forEach(el => {
+    const isSel = s.resultMode === "CUSTOM" && activeCustom &&
+      activeCustom.type === el.dataset.wtype && activeCustom.value === el.dataset.wval;
+    el.classList.toggle("selected", !!isSel);
+  });
+
+  if (s.resultMode === "CUSTOM" && activeCustom) {
+    previewEl.textContent = `CUSTOM (${activeCustom.type}: ${activeCustom.value})`;
+    previewEl.style.color = "#fbbf24";
+  } else {
+    previewEl.textContent = "AUTO (HIGH BET LOSES)";
+    previewEl.style.color = "#34d399";
+  }
+
+  const numGrid = document.getElementById("adminNumGrid");
+  numGrid.innerHTML = "";
+  for (let n = 0; n <= 9; n++) {
+    const meta = getNumMeta(n);
+    let payout = 0;
+    modeBets.forEach(b => {
+      if (b.type === "Number" && parseInt(b.value, 10) === n) payout += b.amount * s.payouts.number;
+      else if (b.type === "Color") {
+        if (b.value === "Violet" && meta.colors.includes("Violet")) payout += b.amount * s.payouts.violet;
+        else if (b.value !== "Violet" && meta.colors.includes(b.value)) payout += b.amount * (meta.colors.includes("Violet") ? 1.5 : s.payouts.color);
+      } else if (b.type === "Size" && b.value === meta.size) {
+        payout += b.amount * s.payouts.size;
+      }
+    });
+    const isSelected = s.resultMode === "CUSTOM" && activeCustom &&
+      activeCustom.type === "Number" && parseInt(activeCustom.value, 10) === n;
+
+    const div = document.createElement("div");
+    div.className = "num-card" + (isSelected ? " selected" : "");
+    div.innerHTML = `<div class="n-top">${n}</div><div class="n-amt">Pay ₹${payout.toFixed(0)}</div>`;
+    div.onclick = () => {
+      const fresh = loadPlatform();
+      fresh.settings.resultMode = "CUSTOM";
+      fresh.settings.customWinners = fresh.settings.customWinners || {};
+      fresh.settings.customWinners[selectedAdminMode] = { type: "Number", value: String(n) };
+      savePlatform(fresh);
+      toast(`🎯 Next Winner Forced: Number ${n}`);
+      refreshAdminDashboard();
+    };
+    numGrid.appendChild(div);
+  }
+
+  /* RENDER WITHDRAWAL REQUESTS QUEUE */
+  const wReqs = db.withdrawRequests || [];
+  const wTbody = document.getElementById("withdrawRequestsAdminTable");
+  const wBtn = document.getElementById("toggleWithMoreBtn");
+  const wWrap = document.getElementById("withdrawHistoryWrapper");
+  if (wWrap) wWrap.classList.toggle("hidden", !showAllWithdrawals);
+  if (wBtn) {
+    wBtn.textContent = showAllWithdrawals ? "Show Less ▲" : `Show More (${wReqs.length}) ▼`;
+  }
+  const visibleW = showAllWithdrawals ? wReqs : [];
+  if (!visibleW.length) {
+    wTbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8;">No withdrawal requests yet</td></tr>`;
+  } else {
+    wTbody.innerHTML = visibleW.map(w => {
+      let actionHtml = "";
+      if (w.status === "Pending") {
+        actionHtml = `
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn-save" style="padding:5px 9px; font-size:11px;" onclick="approveWithdrawReq(${w.id})">✓ Approve</button>
+            <button class="btn-cut" style="padding:5px 9px; font-size:11px;" onclick="rejectWithdrawReq(${w.id})">✕ Reject</button>
+          </div>
+        `;
+      } else {
+        const col = w.status === "Success" ? "#34d399" : "#f87171";
+        actionHtml = `<span style="color:${col}; font-weight:800;">${w.status === "Success" ? "✓ Success" : "✕ Rejected"}</span>`;
+      }
+      const payoutInfoHtml = w.bankDetails
+        ? `<div style="font-size:11px; color:#38bdf8; line-height:1.4; margin-top:2px;">
+             <b>🏦 ${w.bankDetails.holder}</b><br>
+             A/C: <b>${w.bankDetails.accNo}</b><br>
+             IFSC: <b>${w.bankDetails.ifsc}</b>
+           </div>`
+        : `<span style="font-size:11px; color:#cbd5e1;">${w.upi}</span>`;
+      return `
+        <tr>
+          <td><b>${w.userName}</b><br><span style="color:#94a3b8; font-size:11px;">${w.phone}</span></td>
+          <td><b style="color:#fbbf24;">₹${Number(w.amount).toFixed(2)}</b><br>${payoutInfoHtml}</td>
+          <td style="font-size:11px; color:#94a3b8;">${w.time}</td>
+          <td>${actionHtml}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  /* RENDER DEPOSIT VERIFICATION QUEUE */
+  const depReqs = db.depositRequests || [];
+  const depTbody = document.getElementById("depositRequestsAdminTable");
+  const depBtn = document.getElementById("toggleDepMoreBtn");
+  const depWrap = document.getElementById("depositHistoryWrapper");
+  if (depWrap) depWrap.classList.toggle("hidden", !showAllDeposits);
+  if (depBtn) {
+    depBtn.textContent = showAllDeposits ? "Show Less ▲" : `Show More (${depReqs.length}) ▼`;
+  }
+  const visibleDep = showAllDeposits ? depReqs : [];
+  if (!visibleDep.length) {
+    depTbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8;">No deposit verification requests yet</td></tr>`;
+  } else {
+    depTbody.innerHTML = visibleDep.map(r => {
+      let actionHtml = "";
+      if (r.status === "Pending") {
+        actionHtml = `
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn-save" style="padding:5px 9px; font-size:11px;" onclick="approveDepositReq(${r.id})">✓ Approve</button>
+            <button class="btn-cut" style="padding:5px 9px; font-size:11px;" onclick="rejectDepositReq(${r.id})">✕ Reject</button>
+          </div>
+        `;
+      } else {
+        const col = r.status === "Approved" ? "#34d399" : "#f87171";
+        actionHtml = `<span style="color:${col}; font-weight:800;">${r.status === "Approved" ? "✓ Approved" : "✕ Rejected"}</span>`;
+      }
+      return `
+        <tr>
+          <td><b>${r.userName}</b><br><span style="color:#94a3b8; font-size:11px;">${r.phone}</span></td>
+          <td><b style="color:#34d399;">₹${r.amount}</b><br><span style="font-size:11px; color:#cbd5e1;">UTR: ${r.utr}</span></td>
+          <td><img src="${r.screenshot}" class="ss-thumb" title="Click to enlarge" onclick="viewDepositScreenshot(${r.id})" /></td>
+          <td>${actionHtml}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  const betsTbody = document.getElementById("liveBetsTable");
+  betsTbody.innerHTML = (db.activeBets || []).length ? db.activeBets.slice(0, 20).map(b =>
+    `<tr><td><b>${b.userName}</b></td><td>${b.phone}</td><td>${b.mode}</td><td><span style="color:#fbbf24;font-weight:700;">${b.type}: ${b.value}</span></td><td style="color:#34d399;font-weight:800;">₹${b.amount}</td></tr>`
+  ).join("") : `<tr><td colspan="5" style="color:#94a3b8;">Koi active bet nahi hai</td></tr>`;
+
+  const ticketTbody = document.getElementById("supportTicketsTable");
+  const tickets = db.supportTickets || [];
+  ticketTbody.innerHTML = tickets.length ? tickets.slice(0, 15).map(t =>
+    `<tr><td><b>${t.user}</b></td><td>${t.message}</td><td style="color:#94a3b8;">${t.time}</td></tr>`
+  ).join("") : `<tr><td colspan="3" style="color:#94a3b8;">No support tickets yet</td></tr>`;
+
+  const selDropdown = document.getElementById("playerSelectDropdown");
+  const prevSel = selDropdown.value;
+  selDropdown.innerHTML = `<option value="">-- Choose Player from List --</option>` + (db.users || []).map(u => {
+    const activeSt = (u.active !== false) ? "Active" : "Blocked";
+    return `<option value="${u.phone}">${u.name} (${u.phone}) — ₹${u.balance.toFixed(2)} [${activeSt}]</option>`;
+  }).join("");
+  if (prevSel) selDropdown.value = prevSel;
+
+  const usersTbody = document.getElementById("allUsersTable");
+  const uMoreBtn = document.getElementById("toggleUsersMoreBtn");
+  const uWrap = document.getElementById("usersHistoryWrapper");
+  if (uWrap) uWrap.classList.toggle("hidden", !showAllUsers);
+  if (uMoreBtn) {
+    uMoreBtn.textContent = showAllUsers ? "Show Less ▲" : `Show More (${(db.users || []).length}) ▼`;
+  }
+  const visibleUsers = showAllUsers ? (db.users || []) : [];
+  usersTbody.innerHTML = visibleUsers.length ? visibleUsers.map(u => {
+    const isActive = u.active !== false;
+    const statusBadge = isActive
+      ? `<span style="color:#34d399; font-size:10.5px; font-weight:800;">● Active</span>`
+      : `<span style="color:#f87171; font-size:10.5px; font-weight:800;">● Blocked</span>`;
+    const toggleLabel = isActive ? "Deactivate" : "Activate";
+    return `
+      <tr>
+        <td>
+          <b>${u.name}</b> ${statusBadge}<br>
+          <span style="color:#94a3b8;font-size:11px;">📱 ${u.phone}</span><br>
+          <span style="color:#fbbf24;font-size:11px;font-weight:700;">🔑 Pass: ${u.pass || '-'}</span>
+        </td>
+        <td style="color:#34d399;font-weight:800;">₹${u.balance.toFixed(2)}</td>
+        <td style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn-sm" onclick="quickPickPlayer('${u.phone}')">Select</button>
+          <button class="btn-sm" style="background:${isActive ? '#7f1d1d' : '#065f46'};" onclick="toggleUserActiveStatus('${u.phone}')">${toggleLabel}</button>
+        </td>
+      </tr>
+    `;
+  }).join("") : `<tr><td colspan="3" style="color:#94a3b8;">Abhi koi user register nahi hua</td></tr>`;
+}
+
+window.toggleAdminSectionMore = function(sec) {
+  if (sec === "withdraw") showAllWithdrawals = !showAllWithdrawals;
+  if (sec === "deposit") showAllDeposits = !showAllDeposits;
+  if (sec === "users") showAllUsers = !showAllUsers;
+  refreshAdminDashboard();
+};
+
+window.toggleUserActiveStatus = function(phone) {
+  const db = loadPlatform();
+  const u = db.users.find(x => x.phone === phone);
+  if (!u) return;
+  const currentlyActive = u.active !== false;
+  u.active = !currentlyActive;
+  savePlatform(db);
+  toast(u.active ? `✅ Activated ${u.name} (${u.phone})` : `⛔ Deactivated ${u.name} (${u.phone})`);
+  refreshAdminDashboard();
+};
+
+window.quickPickPlayer = function(phone) {
+  document.getElementById("playerSelectDropdown").value = phone;
+  document.getElementById("customTargetUserInput").value = phone;
+  toast("Selected player: " + phone);
+};
+
+document.querySelectorAll(".m-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".m-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedAdminMode = btn.dataset.mode;
+    refreshAdminDashboard();
+  });
+});
+
+document.getElementById("stratAutoBtn").addEventListener("click", () => {
+  const db = loadPlatform();
+  db.settings.resultMode = "AUTO_MIN_PAYOUT";
+  db.settings.customWinners = db.settings.customWinners || {};
+  db.settings.customWinners[selectedAdminMode] = null;
+  savePlatform(db);
+  toast("🤖 Automatic High-Bet-Loses Mode Active");
+  refreshAdminDashboard();
+});
+
+document.getElementById("stratCustomBtn").addEventListener("click", () => {
+  const db = loadPlatform();
+  db.settings.resultMode = "CUSTOM";
+  savePlatform(db);
+  toast("🎛️ Custom Winner Mode Active — Choose an option below");
+  refreshAdminDashboard();
+});
+
+document.querySelectorAll("#customOptionGrid .opt-pick").forEach(el => {
+  el.addEventListener("click", () => {
+    const db = loadPlatform();
+    db.settings.resultMode = "CUSTOM";
+    db.settings.customWinners = db.settings.customWinners || {};
+    db.settings.customWinners[selectedAdminMode] = {
+      type: el.dataset.wtype,
+      value: el.dataset.wval
+    };
+    savePlatform(db);
+    toast(`🎯 Next Winner Forced: ${el.dataset.wval}`);
+    refreshAdminDashboard();
+  });
+});
+
+function adjustCustomWallet(isCredit) {
+  const rawInput = (document.getElementById("customTargetUserInput").value || document.getElementById("playerSelectDropdown").value || "").trim();
+  const amt = parseFloat(document.getElementById("customWalletAmtInput").value);
+  const note = document.getElementById("customWalletNoteInput").value.trim();
+
+  if (!rawInput) {
+    toast("❌ Select a player or enter Mobile / UID!");
+    return;
+  }
+  if (!amt || amt <= 0) {
+    toast("❌ Enter a valid positive amount!");
+    return;
+  }
+
+  const db = loadPlatform();
+  const user = db.users.find(u => u.phone === rawInput || String(u.id) === rawInput);
+  if (!user) {
+    toast("❌ Player not found!");
+    return;
+  }
+
+  if (!isCredit && user.balance < amt) {
+    toast("❌ Insufficient user balance to deduct ₹" + amt);
+    return;
+  }
+
+  user.txs = user.txs || [];
+  if (isCredit) {
+    user.balance = +(user.balance + amt).toFixed(2);
+    user.txs.unshift({
+      type: note ? `Admin Credit (${note})` : "Admin Wallet Deposit",
+      amount: `+₹${amt}`,
+      time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+    });
+    toast(`✅ Added ₹${amt} to ${user.name}'s wallet!`);
+  } else {
+    user.balance = +(user.balance - amt).toFixed(2);
+    user.txs.unshift({
+      type: note ? `Admin Debit (${note})` : "Admin Balance Deducted",
+      amount: `-₹${amt}`,
+      time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+    });
+    toast(`✅ Deducted ₹${amt} from ${user.name}'s wallet!`);
+  }
+
+  document.getElementById("customWalletAmtInput").value = "";
+  document.getElementById("customWalletNoteInput").value = "";
+  savePlatform(db);
+  refreshAdminDashboard();
+}
+
+document.getElementById("btnCustomAddMoney").addEventListener("click", () => adjustCustomWallet(true));
+document.getElementById("btnCustomDeductMoney").addEventListener("click", () => adjustCustomWallet(false));
+
+document.getElementById("saveBonusRefBtn").addEventListener("click", () => {
+  const db = loadPlatform();
+  const joinB = parseFloat(document.getElementById("editJoiningBonus").value);
+  const commP = parseFloat(document.getElementById("editRefCommissionPct").value);
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const val = parseFloat(document.getElementById("dailyDay" + i).value);
+    days.push(isNaN(val) ? 20 : val);
+  }
+  db.settings.joiningBonus = isNaN(joinB) ? 100 : joinB;
+  const intP = parseFloat(document.getElementById("editDailyInterestPct").value);
+  db.settings.referralCommissionPct = isNaN(commP) ? 20 : commP;
+  db.settings.dailyInterestPct = isNaN(intP) ? 1 : intP;
+  db.settings.dailyBonusDays = days;
+  savePlatform(db);
+  toast("🎁 Daily Bonus & Refer Commission Saved!");
+  refreshAdminDashboard();
+});
+
+document.getElementById("saveVipLevelsBtn").addEventListener("click", () => {
+  const db = loadPlatform();
+  const updated = [];
+  for (let i = 0; i < 10; i++) {
+    const reqExp = parseFloat(document.getElementById(`vipReqExp_${i}`).value);
+    const lvlUp = parseFloat(document.getElementById(`vipLvlUp_${i}`).value);
+    const monthly = parseFloat(document.getElementById(`vipMonthly_${i}`).value);
+    updated.push({
+      level: i + 1,
+      reqExp: isNaN(reqExp) ? 0 : reqExp,
+      levelUpBonus: isNaN(lvlUp) ? 0 : lvlUp,
+      monthlySalary: isNaN(monthly) ? 0 : monthly
+    });
+  }
+  db.settings.vipLevels = updated;
+  savePlatform(db);
+  toast("👑 VIP Level 1–10 Rules Saved!");
+  refreshAdminDashboard();
+});
+
+document.getElementById("saveSupportBtn").addEventListener("click", () => {
+  const db = loadPlatform();
+  db.settings.supportTelegram = document.getElementById("editSupTelegram").value.trim() || "@aviro_support";
+  db.settings.supportInstagram = document.getElementById("editSupInstagram").value.trim() || "@aviro_official";
+  savePlatform(db);
+  toast("🎧 Telegram & Instagram Support Saved!");
+});
+
+document.getElementById("editLogoFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const db = loadPlatform();
+    db.settings.logoUrl = reader.result;
+    savePlatform(db);
+    document.getElementById("editLogoUrl").value = reader.result;
+    document.getElementById("adminLogoPreview").src = reader.result;
+    document.getElementById("adminLogoPreview").style.display = "block";
+    toast("🖼️ Game Logo Uploaded!");
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("resetLogoBtn").addEventListener("click", () => {
+  const db = loadPlatform();
+  db.settings.logoUrl = "";
+  savePlatform(db);
+  document.getElementById("editLogoUrl").value = "";
+  document.getElementById("adminLogoPreview").src = "";
+  document.getElementById("adminLogoPreview").style.display = "none";
+  toast("🔄 Reset to Default SVG Logo");
+});
+
+document.getElementById("editQrFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const db = loadPlatform();
+    db.settings.qrData = reader.result;
+    savePlatform(db);
+    toast("✅ Payment QR Code Uploaded!");
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+  const db = loadPlatform();
+  db.settings.brandName = document.getElementById("editBrandName").value.trim() || "aviro";
+  db.settings.notice = document.getElementById("editNoticeText").value.trim() || "Welcome to aviro!";
+  db.settings.logoUrl = document.getElementById("editLogoUrl").value.trim() || db.settings.logoUrl || "";
+  db.settings.payouts.color = parseFloat(document.getElementById("editColorMult").value) || 2;
+  db.settings.payouts.number = parseFloat(document.getElementById("editNumMult").value) || 9;
+  db.settings.minDeposit = parseFloat(document.getElementById("editMinDep").value) || 100;
+  db.settings.minWithdraw = parseFloat(document.getElementById("editMinWith").value) || 110;
+  db.settings.upiId = document.getElementById("editUpiId").value.trim() || "aviro.pay@upi";
+  savePlatform(db);
+  toast("✅ All Game Settings Saved!");
+  refreshAdminDashboard();
+});
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) refreshAdminDashboard();
+});
+
+setInterval(() => {
+  document.getElementById("adminClock").textContent = new Date().toLocaleTimeString();
+  if (!document.getElementById("adminDashboard").classList.contains("hidden")) {
+    refreshAdminDashboard();
+  }
+}, 1000);
+</script>
+
+<!-- FIREBASE CLOUD SYNC & AUTH MODULE -->
+<script type="module">
+  import {
+    adminAuth,
+    listenPlatformCloud,
+    pushPlatformToCloud
+  } from "./firebase-sync.js";
+
+  const LOCAL_KEY = "AVIRO_SHARED_PLATFORM_V9";
+  let isApplyingRemote = false;
+  let unsubscribeCloud = null;
+
+  const loginForm = document.getElementById("firebaseAdminLoginForm");
+  const logoutBtn = document.getElementById("lockAdminBtn");
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPinInput").value;
+      const statusEl = document.getElementById("adminAuthStatus");
+      try {
+        statusEl.style.color = "#38bdf8";
+        statusEl.textContent = "Verifying with Firebase...";
+        await adminAuth.login(email, password);
+        document.getElementById("adminPinInput").value = "";
+        statusEl.textContent = "";
+      } catch (err) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "❌ " + (err.message || "Login failed");
+        if (typeof toast === "function") toast("❌ Invalid Firebase Email or Password");
+      }
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      adminAuth.logout();
+    });
+  }
+
+  window.syncAdminStateToCloud = function (data) {
+    if (isApplyingRemote) return;
+    pushPlatformToCloud(data).catch((e) => console.error("Admin cloud push error:", e));
+  };
+
+  adminAuth.onChange((user) => {
+    const gate = document.getElementById("pinGate");
+    const dash = document.getElementById("adminDashboard");
+
+    if (unsubscribeCloud) {
+      unsubscribeCloud();
+      unsubscribeCloud = null;
+    }
+
+    if (!user) {
+      gate.classList.remove("hidden");
+      dash.classList.add("hidden");
+      return;
+    }
+
+    gate.classList.add("hidden");
+    dash.classList.remove("hidden");
+    if (typeof populateSettingsForm === "function") populateSettingsForm();
+    if (typeof refreshAdminDashboard === "function") refreshAdminDashboard();
+
+    unsubscribeCloud = listenPlatformCloud((remoteData) => {
+      isApplyingRemote = true;
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(remoteData));
+        if (typeof refreshAdminDashboard === "function") refreshAdminDashboard();
+      } finally {
+        isApplyingRemote = false;
+      }
+    });
+  });
+</script>
+</body>
+</html>
